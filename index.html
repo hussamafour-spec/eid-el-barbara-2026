@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>عيد البربارة 🕯️ — لوحة توزيع المهام</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d1117;
+    --bg-soft:#141b26;
+    --card:#1a2231;
+    --card-hi:#202b3f;
+    --border:#2a3548;
+    --gold:#e0ad4f;
+    --gold-soft:#f0c877;
+    --text:#eef1f6;
+    --muted:#95a1b5;
+    --green:#4caf7d;
+    --red:#e2605a;
+    --shadow: 0 10px 30px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 15% 0%, rgba(224,173,79,.12), transparent 40%),
+      radial-gradient(circle at 85% 20%, rgba(76,175,125,.08), transparent 35%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Tajawal', system-ui, sans-serif;
+    min-height:100vh;
+    line-height:1.6;
+  }
+  .wrap{max-width:980px;margin:0 auto;padding:28px 16px 70px;}
+
+  header.hero{
+    text-align:center;
+    padding:16px 18px 14px;
+    position:relative;
+  }
+  header.hero .candle{font-size:28px;display:block;margin-bottom:2px;}
+  header.hero h1{
+    font-size:clamp(20px,4vw,28px);
+    font-weight:900;
+    margin:0 0 4px;
+    background:linear-gradient(90deg,var(--gold-soft),var(--gold));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  header.hero p.sub{color:var(--muted);margin:0 auto;max-width:560px;font-size:13.5px;}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px;}
+  .chip{
+    background:var(--card);
+    border:1px solid var(--border);
+    padding:8px 16px;
+    border-radius:999px;
+    font-size:14px;
+    color:var(--text);
+    display:flex;align-items:center;gap:6px;
+  }
+  .chip b{color:var(--gold-soft);}
+
+  .sync-bar-wrap{
+    position:fixed;top:0;left:0;right:0;z-index:20;
+    background:rgba(13,17,23,.94);backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--border);
+  }
+  .sync-bar{
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    font-size:13px;color:var(--muted);flex-wrap:wrap;
+    max-width:980px;margin:0 auto;padding:9px 16px;
+  }
+  .sync-spacer{height:56px;}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--muted);display:inline-block;transition:.3s;}
+  .dot.on{background:var(--green);box-shadow:0 0 8px var(--green);}
+  .dot.off{background:var(--red);box-shadow:0 0 8px var(--red);}
+  .sync-bar button{
+    background:none;border:1px solid var(--border);color:var(--muted);
+    border-radius:8px;padding:8px 14px;font-family:inherit;cursor:pointer;font-size:13px;min-height:36px;
+  }
+  .sync-bar button:hover{color:var(--gold-soft);border-color:var(--gold);}
+
+  section{margin-top:26px;}
+  .timeline.compact .tl-item{padding:10px 18px;}
+  details.tl-toggle{margin-top:4px;}
+  details.tl-toggle summary{
+    cursor:pointer;color:var(--gold-soft);font-size:13.5px;font-weight:700;
+    list-style:none;display:inline-flex;align-items:center;gap:6px;padding:4px 0;
+  }
+  details.tl-toggle summary::-webkit-details-marker{display:none;}
+  details.tl-toggle[open] summary .arrow{transform:rotate(180deg);}
+  details.tl-toggle summary .arrow{display:inline-block;transition:transform .2s;}
+  h2.section-title{
+    font-size:20px;font-weight:700;margin:0 0 14px;
+    display:flex;align-items:center;gap:10px;
+  }
+  h2.section-title .ic{font-size:22px;}
+
+  /* Program timeline */
+  .timeline{
+    display:flex;flex-direction:column;gap:0;
+    background:var(--card);border:1px solid var(--border);border-radius:16px;
+    padding:6px 0;box-shadow:var(--shadow);
+  }
+  .tl-item{
+    display:flex;gap:14px;align-items:flex-start;padding:14px 20px;position:relative;
+  }
+  .tl-item:not(:last-child){border-bottom:1px dashed var(--border);}
+  .tl-time{
+    min-width:76px;color:var(--gold-soft);font-weight:700;font-size:14px;flex-shrink:0;
+  }
+  .tl-text{font-size:14.5px;color:var(--text);}
+  .tl-text small{display:block;color:var(--muted);margin-top:2px;}
+
+  /* Budget */
+  .budget-card{
+    background:var(--card);border:1px solid var(--border);border-radius:16px;
+    padding:22px;box-shadow:var(--shadow);
+  }
+  .budget-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:18px;}
+  .field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px;}
+  .field input{
+    width:100%;background:var(--bg-soft);border:1px solid var(--border);color:var(--text);
+    border-radius:10px;padding:12px;font-family:inherit;font-size:16px;
+  }
+  .field input:focus{outline:none;border-color:var(--gold);}
+  .budget-result{
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
+    background:var(--bg-soft);border-radius:12px;padding:16px 18px;
+  }
+  .budget-result .amount{font-size:30px;font-weight:900;color:var(--gold-soft);direction:ltr;unicode-bidi:isolate;display:inline-block;}
+  .budget-result .amount span{font-size:15px;color:var(--muted);font-weight:400;margin-right:6px;}
+  .badge-ok{color:var(--green);font-size:13px;font-weight:700;}
+  .badge-warn{color:var(--red);font-size:13px;font-weight:700;}
+
+  /* Task cards */
+  .tasks-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;}
+  .task-card{
+    background:var(--card);border:1px solid var(--border);border-radius:16px;
+    padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;
+    transition:border-color .2s;
+  }
+  .task-card.full{border-color:var(--green);}
+  .task-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+  .task-title{font-size:16.5px;font-weight:700;display:flex;gap:8px;align-items:flex-start;}
+  .task-title .ic{font-size:20px;flex-shrink:0;}
+  .task-time{font-size:12px;color:var(--gold-soft);background:rgba(224,173,79,.12);padding:3px 9px;border-radius:999px;white-space:nowrap;}
+  .task-desc{font-size:13.5px;color:var(--muted);}
+  .task-desc .more-btn{color:var(--gold-soft);cursor:pointer;font-size:12.5px;margin-right:4px;}
+  .progress-row{display:flex;align-items:center;gap:8px;}
+  .progress-track{flex:1;height:7px;background:var(--bg-soft);border-radius:99px;overflow:hidden;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--green));border-radius:99px;transition:width .3s;}
+  .progress-label{font-size:12.5px;color:var(--muted);white-space:nowrap;direction:ltr;unicode-bidi:isolate;}
+  .names{display:flex;flex-wrap:wrap;gap:6px;min-height:4px;}
+  .name-pill{
+    background:var(--bg-soft);border:1px solid var(--border);padding:5px 10px;border-radius:999px;
+    font-size:13px;display:flex;align-items:center;gap:6px;
+  }
+  .name-pill button{
+    background:none;border:none;color:var(--muted);cursor:pointer;font-size:15px;line-height:1;
+    padding:8px;margin:-8px -6px -8px 2px;min-width:32px;min-height:32px;
+  }
+  .name-pill button:hover{color:var(--red);}
+  .add-row{display:flex;gap:8px;margin-top:2px;}
+  .add-row input{
+    flex:1;background:var(--bg-soft);border:1px solid var(--border);color:var(--text);
+    border-radius:10px;padding:12px;font-family:inherit;font-size:16px;min-width:0;min-height:44px;
+  }
+  .add-row input:focus{outline:none;border-color:var(--gold);}
+  .add-row button{
+    background:var(--gold);color:#1a1200;border:none;border-radius:10px;padding:0 18px;
+    font-family:inherit;font-weight:700;cursor:pointer;font-size:15px;white-space:nowrap;min-height:44px;
+  }
+  .add-row button:disabled{opacity:.4;cursor:not-allowed;}
+  .add-row button:hover:not(:disabled){background:var(--gold-soft);}
+  .full-note{color:var(--green);font-size:13px;font-weight:700;}
+
+  /* Free items section */
+  .free-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;box-shadow:var(--shadow);}
+  .free-list{display:flex;flex-direction:column;gap:8px;margin:14px 0;}
+  .free-item{
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
+    background:var(--bg-soft);border-radius:10px;padding:10px 14px;font-size:14.5px;
+  }
+  .free-item b{color:var(--gold-soft);}
+  .free-item button{background:none;border:none;color:var(--muted);cursor:pointer;font-size:15px;padding:8px;min-width:32px;min-height:32px;}
+  .free-item button:hover{color:var(--red);}
+  .free-add{display:flex;gap:8px;flex-wrap:wrap;}
+  .free-add input{flex:1;min-width:140px;background:var(--bg-soft);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:12px;font-family:inherit;font-size:16px;min-height:44px;}
+  .free-add input:focus{outline:none;border-color:var(--gold);}
+  .free-add button{background:var(--gold);color:#1a1200;border:none;border-radius:10px;padding:0 18px;font-family:inherit;font-weight:700;cursor:pointer;font-size:15px;min-height:44px;}
+
+  .info-note{
+    background:rgba(224,173,79,.08);border:1px solid rgba(224,173,79,.3);
+    border-radius:12px;padding:12px 16px;font-size:13.5px;color:var(--muted);margin-top:10px;
+  }
+
+  footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:50px;padding-top:20px;border-top:1px solid var(--border);}
+
+  @media(max-width:480px){
+    .budget-result{flex-direction:column;align-items:flex-start;}
+  }
+</style>
+</head>
+<body>
+
+<div class="sync-bar-wrap">
+  <div class="sync-bar">
+    <span><span id="syncDot" class="dot"></span> <span id="syncText">جارٍ الاتصال…</span></span>
+    <button id="refreshBtn" type="button">🔄 تحديث الآن</button>
+  </div>
+</div>
+<div class="sync-spacer"></div>
+
+<div class="wrap">
+
+  <header class="hero">
+    <span class="candle">🕯️🌾🎭</span>
+    <h1>عيد البربارة</h1>
+    <p class="sub">حفلة تنكّر وسليقة — الأحد ٦ ديسمبر. اختر مهمة وسجّل اسمك.</p>
+    <div class="chips">
+      <div class="chip">📅 <b>الأحد ٦ ديسمبر</b></div>
+      <div class="chip">⏰ <b>٢:٠٠ – ٦:٠٠ م</b></div>
+      <div class="chip">🎭 تنكّر إلزامي</div>
+    </div>
+  </header>
+
+  <section>
+    <h2 class="section-title"><span class="ic">✅</span> المهام — اختر وسجّل اسمك</h2>
+    <div class="tasks-grid" id="tasksGrid"></div>
+  </section>
+
+  <section>
+    <h2 class="section-title"><span class="ic">🍰</span> أطباق إضافية (حسب الرغبة)</h2>
+    <div class="free-card">
+      <p class="task-desc">إذا بدك تجيب شي إضافي — جاتو، سلطة، حلو، أو أي شي بتحب — اكتب اسمك والشي اللي رح تحضره.</p>
+      <div class="free-list" id="freeList"></div>
+      <div class="free-add">
+        <input id="freeName" placeholder="اسمك" maxlength="30">
+        <input id="freeItem" placeholder="شو رح تجيب؟" maxlength="60">
+        <button id="freeAddBtn" type="button">إضافة</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <details class="tl-toggle">
+      <summary><span class="arrow">▾</span> 🗓️ برنامج اليوم (اضغط للعرض)</summary>
+      <div class="timeline compact" style="margin-top:10px;">
+        <div class="tl-item"><div class="tl-time">٢:٠٠</div><div class="tl-text">الوصول، تجهيز الصالة وتوصيل الطعام<small>الطاولات والكراسي + استلام الطلبية من المطعم</small></div></div>
+        <div class="tl-item"><div class="tl-time">٢:٣٠</div><div class="tl-text">رقص (الجولة الأولى)<small>مكبر الصوت يحضره حسام 🔊</small></div></div>
+        <div class="tl-item"><div class="tl-time">٣:٠٠</div><div class="tl-text">الأكل — بوفيه مفتوح<small>فطاير، لحم بعجين، سليقة، وأطباق من الجميع</small></div></div>
+        <div class="tl-item"><div class="tl-time">٤:٠٠</div><div class="tl-text">رقص (الجولة الثانية) + مسابقة أجمل تنكّر وفقرة ألعاب</div></div>
+        <div class="tl-item"><div class="tl-time">٦:٠٠</div><div class="tl-text">بدء الترتيب والتنظيف<small>حتى حوالي الساعة ٧</small></div></div>
+      </div>
+    </details>
+  </section>
+
+  <section>
+    <details class="tl-toggle">
+      <summary><span class="arrow">▾</span> 💶 حاسبة التكلفة للشخص (اضغط للعرض)</summary>
+      <div class="budget-card" style="margin-top:10px;">
+        <div class="budget-grid">
+          <div class="field"><label>عدد الأشخاص</label><input type="number" id="bPeople" placeholder="مثلاً ٢٥" min="1"></div>
+          <div class="field"><label>كلفة الصالة (يورو)</label><input type="number" id="bHall" value="120" min="0"></div>
+          <div class="field"><label>كلفة الطعام الإجمالية (يورو)</label><input type="number" id="bFood" value="0" min="0"></div>
+        </div>
+        <div class="budget-result">
+          <div>نصيب الشخص الواحد تقريباً <div class="amount"><span id="bResult">—</span> <span>يورو</span></div></div>
+          <div id="bBadge" class="badge-ok"></div>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <div class="info-note">
+    هاي الصفحة تتزامن تلقائياً بين كل من يفتحها (بدون تسجيل دخول). إذا ما ظهر تسجيل حدا عندك، اضغط «تحديث الآن» بالأعلى. وإذا صار في خلل بالمزامنة — زي ما في أي خدمة مجانية — رجاءً أكّد اسمك كمان بمجموعة الواتساب حتى ما يصير تكرار.
+  </div>
+
+  <footer>صُنعت بمحبة لعيد البربارة 🕯️ — حسام، ٢٠٢٦</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- Data model ----------
+  var TASKS = [
+    {id:"setup", ic:"🪑", title:"تجهيز الطاولات والكراسي", time:"٢:٠٠", need:2,
+      desc:"ترتيب ٣-٤ طاولات جنب بعضها لوضع الأكل عليها (بوفيه مفتوح)، وترتيب الكراسي بشكل دائري على محيط الصالة — بدون طاولة خاصة لكل عائلة."},
+    {id:"pickup", ic:"🚗", title:"توصيل الطعام من المطعم", time:"قبل ٢:٠٠", need:2,
+      desc:"إحضار طلبية الفطاير ولحم العجين من مطعم «دلع كرشك» إلى الصالة قبل بداية الحفلة."},
+    {id:"reheat", ic:"🔥", title:"تسخين الطعام وتقديمه", time:"عند بدء الأكل", need:2,
+      desc:"تسخين الفطاير ولحم العجين بالفرن أثناء الحفلة، وإعادة وضعها ساخنة على طاولة البوفيه."},
+    {id:"drinks", ic:"🥤", title:"شراء المشروبات", need:1,
+      desc:"حساب كمية تكفي ٢٥ شخص من العيران، الكولا والسفن أب، وشراؤها."},
+    {id:"saliqa", ic:"🌾", title:"تحضير السليقة (الحنطة المطبوخة)", need:2,
+      desc:"كل شخص يحضّر تقريباً كيلو سليقة — بين الاثنين تكفي الجميع تقريباً."},
+    {id:"contest", ic:"🏆", title:"تنظيم مسابقة أجمل تنكّر", need:1,
+      desc:"تنظيم التصويت لأفضل تنكّر خلال الحفلة، وتجهيز هدية مناسبة للفائز/ة."},
+    {id:"games", ic:"🎲", title:"إحضار وتنظيم فقرة الألعاب", need:2,
+      desc:"إحضار لعبة أو لعبتين جماعية ممتعة تناسب المجموعة، وتنظيم وقتها خلال الحفلة."},
+    {id:"cleanup", ic:"🧹", title:"الترتيب والتنظيف النهائي", time:"٦:٠٠ – ٧:٠٠", need:8,
+      desc:"إعادة الطاولات والكراسي وكل شيء لوضعه الأصلي، مع تنظيف شامل للصالة قبل المغادرة."}
+  ];
+
+  var state = {
+    tasks: {},      // id -> [names]
+    free: [],       // [{name,item}]
+    updatedAt: 0
+  };
+  TASKS.forEach(function(t){ state.tasks[t.id] = []; });
+
+  // ---------- Remote sync (no-signup JSON store, with localStorage fallback) ----------
+  var BUCKET = "hussam-barbara-fest-eichwalde-06122026";
+  var KEY = "state";
+  var REMOTE_BASE = "https://kvdb.io/" + BUCKET + "/" + KEY;
+  var LOCAL_KEY = "barbaraFestState_v1";
+  var online = false;
+  var pollTimer = null;
+
+  function setSyncUI(status){
+    var dot = document.getElementById("syncDot");
+    var text = document.getElementById("syncText");
+    dot.className = "dot " + (status === "on" ? "on" : status === "off" ? "off" : "");
+    text.textContent = status === "on" ? "متزامن مع الجميع ✓" :
+                        status === "off" ? "غير متصل — يعمل محلياً على جهازك فقط" :
+                        "جارٍ الاتصال…";
+  }
+
+  function loadLocal(){
+    try{
+      var raw = localStorage.getItem(LOCAL_KEY);
+      if(raw) return JSON.parse(raw);
+    }catch(e){}
+    return null;
+  }
+  function saveLocal(s){
+    try{ localStorage.setItem(LOCAL_KEY, JSON.stringify(s)); }catch(e){}
+  }
+
+  function mergeState(remote, local){
+    var out = {tasks:{}, free:[], updatedAt: Math.max(remote?remote.updatedAt||0:0, local?local.updatedAt||0:0)};
+    TASKS.forEach(function(t){
+      var a = (remote && remote.tasks && remote.tasks[t.id]) || [];
+      var b = (local && local.tasks && local.tasks[t.id]) || [];
+      // remote entries come first so an already-synced signup always wins
+      // over a merely-local one if the slot turns out to be oversubscribed.
+      var all = a.concat(b).filter(function(v,i,arr){ return arr.indexOf(v)===i; });
+      out.tasks[t.id] = all.slice(0, t.need);
+    });
+    var seen = {};
+    (remote && remote.free || []).concat(local && local.free || []).forEach(function(it){
+      var k = (it.name+"|"+it.item).toLowerCase();
+      if(!seen[k]){ seen[k]=true; out.free.push(it); }
+    });
+    return out;
+  }
+
+  // Fetches the freshest remote state, merges it with what we have locally,
+  // lets the caller apply one mutation against that fresh snapshot, and only
+  // then writes back — so two people acting at almost the same moment can't
+  // both "win" a slot that only has room for one.
+  function mutate(mutatorFn){
+    return fetchRemote().then(function(remote){
+      var base = (remote === undefined) ? state : mergeState(remote, state);
+      var result = mutatorFn(base) || {};
+      base.updatedAt = Date.now();
+      state = base;
+      saveLocal(state);
+      render();
+      if(result.message){ alert(result.message); }
+      if(remote !== undefined){
+        online = true; setSyncUI("on");
+        return pushRemote(state);
+      } else {
+        online = false; setSyncUI("off");
+      }
+    });
+  }
+
+  function fetchRemote(timeoutMs){
+    return new Promise(function(resolve){
+      var ctrl = new AbortController();
+      var to = setTimeout(function(){ ctrl.abort(); }, timeoutMs || 6000);
+      fetch(REMOTE_BASE, {method:"GET", signal: ctrl.signal})
+        .then(function(res){
+          clearTimeout(to);
+          if(res.status === 404){ resolve(null); return; }
+          if(!res.ok){ resolve(undefined); return; }
+          return res.text().then(function(txt){
+            try{ resolve(JSON.parse(txt)); }catch(e){ resolve(null); }
+          });
+        })
+        .catch(function(){ clearTimeout(to); resolve(undefined); });
+    });
+  }
+
+  function pushRemote(s){
+    return new Promise(function(resolve){
+      var ctrl = new AbortController();
+      var to = setTimeout(function(){ ctrl.abort(); }, 6000);
+      fetch(REMOTE_BASE, {
+        method:"POST",
+        headers:{"Content-Type":"text/plain"},
+        body: JSON.stringify(s),
+        signal: ctrl.signal
+      }).then(function(res){
+        clearTimeout(to);
+        resolve(!!res && res.ok);
+      }).catch(function(){ clearTimeout(to); resolve(false); });
+    });
+  }
+
+  function sync(pushAfter){
+    return fetchRemote().then(function(remote){
+      var local = loadLocal();
+      if(remote === undefined){
+        online = false;
+        setSyncUI("off");
+        if(local){ state = local; render(); }
+        return;
+      }
+      online = true;
+      setSyncUI("on");
+      var merged = mergeState(remote, pushAfter ? state : local);
+      merged.updatedAt = Date.now();
+      state = merged;
+      saveLocal(state);
+      render();
+      if(pushAfter){
+        return pushRemote(state);
+      }
+    });
+  }
+
+  function refreshNow(){
+    setSyncUI("connecting");
+    sync(false);
+  }
+
+  // ---------- Rendering ----------
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  function renderTasks(){
+    var grid = document.getElementById("tasksGrid");
+    grid.innerHTML = "";
+    TASKS.forEach(function(t){
+      var names = state.tasks[t.id] || [];
+      var full = names.length >= t.need;
+      var pct = Math.min(100, Math.round((names.length / t.need) * 100));
+
+      var card = document.createElement("div");
+      card.className = "task-card" + (full ? " full" : "");
+
+      var namesHtml = names.map(function(n){
+        return '<span class="name-pill">' + escapeHtml(n) +
+          '<button data-task="'+t.id+'" data-name="'+escapeHtml(n).replace(/"/g,'&quot;')+'" class="rm-btn">✕</button></span>';
+      }).join("");
+
+      card.innerHTML =
+        '<div class="task-top">' +
+          '<div class="task-title"><span class="ic">'+t.ic+'</span><span>'+t.title+'</span></div>' +
+          (t.time ? '<div class="task-time">'+t.time+'</div>' : '') +
+        '</div>' +
+        '<div class="task-desc">'+t.desc+'</div>' +
+        '<div class="progress-row">' +
+          '<div class="progress-track"><div class="progress-fill" style="width:'+pct+'%"></div></div>' +
+          '<div class="progress-label">'+names.length+' / '+t.need+'</div>' +
+        '</div>' +
+        '<div class="names">'+namesHtml+'</div>' +
+        (full
+          ? '<div class="full-note">✓ اكتمل العدد — شكراً!</div>'
+          : '<div class="add-row">' +
+              '<input type="text" maxlength="30" placeholder="اكتب اسمك" data-task="'+t.id+'" class="name-input">' +
+              '<button data-task="'+t.id+'" class="add-btn">سجّل اسمك</button>' +
+            '</div>');
+
+      grid.appendChild(card);
+    });
+
+    grid.querySelectorAll(".rm-btn").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var tid = btn.getAttribute("data-task");
+        var name = btn.getAttribute("data-name");
+        if(!confirm('حذف "' + name + '" من هذه المهمة؟')) return;
+        mutate(function(s){
+          s.tasks[tid] = (s.tasks[tid]||[]).filter(function(n){ return n !== name; });
+        });
+      });
+    });
+
+    grid.querySelectorAll(".add-btn").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var tid = btn.getAttribute("data-task");
+        var input = grid.querySelector('.name-input[data-task="'+tid+'"]');
+        addName(tid, input.value);
+      });
+    });
+    grid.querySelectorAll(".name-input").forEach(function(input){
+      input.addEventListener("keydown", function(e){
+        if(e.key === "Enter"){ addName(input.getAttribute("data-task"), input.value); }
+      });
+    });
+  }
+
+  function addName(tid, raw){
+    var name = (raw||"").trim();
+    if(!name) return;
+    var task = TASKS.find(function(t){ return t.id === tid; });
+    mutate(function(s){
+      var list = s.tasks[tid] || [];
+      if(list.length >= task.need){
+        return {message:"للأسف اكتمل العدد لهذه المهمة لحظة قبلك — جرّب مهمة ثانية 🙏"};
+      }
+      if(list.some(function(n){ return n.toLowerCase() === name.toLowerCase(); })){
+        return {message:"اسمك مسجّل بهذه المهمة أصلاً 🙂"};
+      }
+      list.push(name);
+      s.tasks[tid] = list;
+    });
+  }
+
+  function renderFree(){
+    var wrap = document.getElementById("freeList");
+    wrap.innerHTML = "";
+    if(!state.free.length){
+      wrap.innerHTML = '<div class="task-desc">ما في أحد سجّل لسا — كن أول واحد!</div>';
+      return;
+    }
+    state.free.forEach(function(it, idx){
+      var row = document.createElement("div");
+      row.className = "free-item";
+      row.innerHTML = '<span><b>'+escapeHtml(it.name)+'</b> — '+escapeHtml(it.item)+'</span>' +
+        '<button data-idx="'+idx+'">✕</button>';
+      wrap.appendChild(row);
+    });
+    wrap.querySelectorAll("button").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var idx = parseInt(btn.getAttribute("data-idx"), 10);
+        var it = state.free[idx];
+        if(!confirm('حذف "'+it.item+'" ('+it.name+')؟')) return;
+        mutate(function(s){
+          var i = s.free.findIndex(function(f){ return f.name===it.name && f.item===it.item; });
+          if(i > -1) s.free.splice(i,1);
+        });
+      });
+    });
+  }
+
+  function renderBudget(){
+    var people = parseFloat(document.getElementById("bPeople").value) || 0;
+    var hall = parseFloat(document.getElementById("bHall").value) || 0;
+    var food = parseFloat(document.getElementById("bFood").value) || 0;
+    var per = people > 0 ? (hall + food) / people : 0;
+    document.getElementById("bResult").textContent = per ? per.toFixed(2) : "—";
+    var badge = document.getElementById("bBadge");
+    if(per <= 15 && per > 0){
+      badge.textContent = "✓ ضمن الميزانية المستهدفة (١٠-١٥ يورو)";
+      badge.className = "badge-ok";
+    } else if(per > 15){
+      badge.textContent = "⚠ أعلى من ١٥ يورو للشخص";
+      badge.className = "badge-warn";
+    } else {
+      badge.textContent = "";
+    }
+  }
+
+  function render(){
+    renderTasks();
+    renderFree();
+    renderBudget();
+  }
+
+  // ---------- Wiring ----------
+  document.getElementById("refreshBtn").addEventListener("click", refreshNow);
+  ["bPeople","bHall","bFood"].forEach(function(id){
+    document.getElementById(id).addEventListener("input", renderBudget);
+  });
+  document.getElementById("freeAddBtn").addEventListener("click", function(){
+    var name = document.getElementById("freeName").value.trim();
+    var item = document.getElementById("freeItem").value.trim();
+    if(!name || !item){ alert("اكتب اسمك والشي اللي رح تجيبه"); return; }
+    mutate(function(s){
+      s.free.push({name:name, item:item});
+    });
+    document.getElementById("freeName").value = "";
+    document.getElementById("freeItem").value = "";
+  });
+  document.getElementById("freeItem").addEventListener("keydown", function(e){
+    if(e.key === "Enter") document.getElementById("freeAddBtn").click();
+  });
+
+  // Initial load
+  var local = loadLocal();
+  if(local) state = local;
+  render();
+  setSyncUI("connecting");
+  sync(false);
+
+  // Poll for updates from others every 8s while tab is visible
+  function startPolling(){
+    if(pollTimer) clearInterval(pollTimer);
+    pollTimer = setInterval(function(){
+      if(document.visibilityState === "visible") sync(false);
+    }, 8000);
+  }
+  startPolling();
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "visible") sync(false);
+  });
+})();
+</script>
+</body>
+</html>
