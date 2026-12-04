@@ -330,10 +330,9 @@
   TASKS.forEach(function(t){ state.tasks[t.id] = []; });
   var openTaskId = null; // accordion: only one task body visible at a time
 
-  // ---------- Remote sync (no-signup JSON store, with localStorage fallback) ----------
-  var BUCKET = "D3UDatocfbtx1kDU3dzckc";
-  var KEY = "state";
-  var REMOTE_BASE = "https://kvdb.io/" + BUCKET + "/" + KEY;
+  // ---------- Remote sync (Firebase Realtime Database, with localStorage fallback) ----------
+  var FIREBASE_DB_URL = "https://barbara-fest-default-rtdb.europe-west1.firebasedatabase.app";
+  var REMOTE_BASE = FIREBASE_DB_URL + "/state.json";
   var LOCAL_KEY = "barbaraFestState_v1";
   var online = false;
   var pollTimer = null;
@@ -405,9 +404,10 @@
       fetch(REMOTE_BASE, {method:"GET", signal: ctrl.signal})
         .then(function(res){
           clearTimeout(to);
-          if(res.status === 404){ resolve(null); return; }
           if(!res.ok){ resolve(undefined); return; }
           return res.text().then(function(txt){
+            // Firebase returns the literal text "null" (200 OK) when the
+            // path has no data yet — that's a valid empty state, not an error.
             try{ resolve(JSON.parse(txt)); }catch(e){ resolve(null); }
           });
         })
@@ -420,8 +420,8 @@
       var ctrl = new AbortController();
       var to = setTimeout(function(){ ctrl.abort(); }, 6000);
       fetch(REMOTE_BASE, {
-        method:"POST",
-        headers:{"Content-Type":"text/plain"},
+        method:"PUT", // Firebase: PUT replaces the value at this path entirely
+        headers:{"Content-Type":"application/json"},
         body: JSON.stringify(s),
         signal: ctrl.signal
       }).then(function(res){
