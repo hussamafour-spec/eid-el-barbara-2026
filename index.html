@@ -467,6 +467,20 @@
 
   function renderTasks(){
     var grid = document.getElementById("tasksGrid");
+
+    // Preserve whatever the person is actively typing: a background sync
+    // must never wipe out a half-typed name out from under them.
+    var active = document.activeElement;
+    var keepFocus = null;
+    if(active && active.classList && active.classList.contains("name-input") && grid.contains(active)){
+      keepFocus = {
+        taskId: active.getAttribute("data-task"),
+        value: active.value,
+        selStart: active.selectionStart,
+        selEnd: active.selectionEnd
+      };
+    }
+
     grid.innerHTML = "";
     TASKS.forEach(function(t){
       var names = state.tasks[t.id] || [];
@@ -546,6 +560,17 @@
         if(e.key === "Enter"){ addName(input.getAttribute("data-task"), input.value); }
       });
     });
+
+    // Restore focus + whatever was typed, if that task's input still exists
+    // (it won't if the task just became full while they were typing).
+    if(keepFocus){
+      var restored = grid.querySelector('.name-input[data-task="'+keepFocus.taskId+'"]');
+      if(restored){
+        restored.value = keepFocus.value;
+        restored.focus();
+        try{ restored.setSelectionRange(keepFocus.selStart, keepFocus.selEnd); }catch(e){}
+      }
+    }
   }
 
   function addName(tid, raw){
