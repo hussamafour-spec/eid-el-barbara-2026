@@ -137,20 +137,34 @@
   .badge-ok{color:var(--green);font-size:13px;font-weight:700;}
   .badge-warn{color:var(--red);font-size:13px;font-weight:700;}
 
-  /* Task cards */
-  .tasks-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;}
+  /* Task list — accordion rows */
+  .tasks-grid{display:flex;flex-direction:column;gap:10px;}
   .task-card{
-    background:var(--card);border:1px solid var(--border);border-radius:16px;
-    padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;
-    transition:border-color .2s;
+    background:var(--card);border:1px solid var(--border);border-radius:14px;
+    box-shadow:var(--shadow);overflow:hidden;transition:border-color .2s;
   }
   .task-card.full{border-color:var(--green);}
-  .task-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
-  .task-title{font-size:16.5px;font-weight:700;display:flex;gap:8px;align-items:flex-start;}
-  .task-title .ic{font-size:20px;flex-shrink:0;}
-  .task-time{font-size:12px;color:var(--gold-soft);background:rgba(224,173,79,.12);padding:3px 9px;border-radius:999px;white-space:nowrap;}
+  .task-head{
+    display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .task-head .ic{font-size:21px;flex-shrink:0;}
+  .task-head .head-title{flex:1;font-size:15.5px;font-weight:700;min-width:0;}
+  .task-head .head-badge{
+    font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap;
+    direction:ltr;unicode-bidi:isolate;background:var(--bg-soft);
+    border:1px solid var(--border);border-radius:999px;padding:4px 10px;
+  }
+  .task-card.full .head-badge{color:var(--green);border-color:var(--green);background:rgba(76,175,125,.1);}
+  .task-head .chevron{font-size:13px;color:var(--muted);transition:transform .2s;flex-shrink:0;}
+  .task-card.open .task-head .chevron{transform:rotate(180deg);}
+  .task-body{
+    max-height:0;overflow:hidden;transition:max-height .25s ease;
+  }
+  .task-card.open .task-body{max-height:600px;}
+  .task-body-inner{padding:0 16px 16px;display:flex;flex-direction:column;gap:10px;}
+  .task-time{font-size:12px;color:var(--gold-soft);background:rgba(224,173,79,.12);padding:3px 9px;border-radius:999px;white-space:nowrap;align-self:flex-start;}
   .task-desc{font-size:13.5px;color:var(--muted);}
-  .task-desc .more-btn{color:var(--gold-soft);cursor:pointer;font-size:12.5px;margin-right:4px;}
   .progress-row{display:flex;align-items:center;gap:8px;}
   .progress-track{flex:1;height:7px;background:var(--bg-soft);border-radius:99px;overflow:hidden;}
   .progress-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--green));border-radius:99px;transition:width .3s;}
@@ -314,6 +328,7 @@
     updatedAt: 0
   };
   TASKS.forEach(function(t){ state.tasks[t.id] = []; });
+  var openTaskId = null; // accordion: only one task body visible at a time
 
   // ---------- Remote sync (no-signup JSON store, with localStorage fallback) ----------
   var BUCKET = "hussam-barbara-fest-eichwalde-06122026";
@@ -457,9 +472,10 @@
       var names = state.tasks[t.id] || [];
       var full = names.length >= t.need;
       var pct = Math.min(100, Math.round((names.length / t.need) * 100));
+      var isOpen = openTaskId === t.id;
 
       var card = document.createElement("div");
-      card.className = "task-card" + (full ? " full" : "");
+      card.className = "task-card" + (full ? " full" : "") + (isOpen ? " open" : "");
 
       var namesHtml = names.map(function(n){
         return '<span class="name-pill">' + escapeHtml(n) +
@@ -467,28 +483,46 @@
       }).join("");
 
       card.innerHTML =
-        '<div class="task-top">' +
-          '<div class="task-title"><span class="ic">'+t.ic+'</span><span>'+t.title+'</span></div>' +
+        '<div class="task-head" data-task="'+t.id+'">' +
+          '<span class="ic">'+t.ic+'</span>' +
+          '<span class="head-title">'+t.title+'</span>' +
+          '<span class="head-badge">'+names.length+' / '+t.need+(full?' ✓':'')+'</span>' +
+          '<span class="chevron">▾</span>' +
+        '</div>' +
+        '<div class="task-body"><div class="task-body-inner">' +
           (t.time ? '<div class="task-time">'+t.time+'</div>' : '') +
-        '</div>' +
-        '<div class="task-desc">'+t.desc+'</div>' +
-        '<div class="progress-row">' +
-          '<div class="progress-track"><div class="progress-fill" style="width:'+pct+'%"></div></div>' +
-          '<div class="progress-label">'+names.length+' / '+t.need+'</div>' +
-        '</div>' +
-        '<div class="names">'+namesHtml+'</div>' +
-        (full
-          ? '<div class="full-note">✓ اكتمل العدد — شكراً!</div>'
-          : '<div class="add-row">' +
-              '<input type="text" maxlength="30" placeholder="اكتب اسمك" data-task="'+t.id+'" class="name-input">' +
-              '<button data-task="'+t.id+'" class="add-btn">سجّل اسمك</button>' +
-            '</div>');
+          '<div class="task-desc">'+t.desc+'</div>' +
+          '<div class="progress-row">' +
+            '<div class="progress-track"><div class="progress-fill" style="width:'+pct+'%"></div></div>' +
+            '<div class="progress-label">'+names.length+' / '+t.need+'</div>' +
+          '</div>' +
+          '<div class="names">'+namesHtml+'</div>' +
+          (full
+            ? '<div class="full-note">✓ اكتمل العدد — شكراً!</div>'
+            : '<div class="add-row">' +
+                '<input type="text" maxlength="30" placeholder="اكتب اسمك" data-task="'+t.id+'" class="name-input">' +
+                '<button data-task="'+t.id+'" class="add-btn">سجّل اسمك</button>' +
+              '</div>') +
+        '</div></div>';
 
       grid.appendChild(card);
     });
 
+    grid.querySelectorAll(".task-head").forEach(function(head){
+      head.addEventListener("click", function(){
+        var tid = head.getAttribute("data-task");
+        openTaskId = (openTaskId === tid) ? null : tid;
+        renderTasks();
+        if(openTaskId){
+          var input = grid.querySelector('.name-input[data-task="'+openTaskId+'"]');
+          if(input){ setTimeout(function(){ input.focus(); }, 260); }
+        }
+      });
+    });
+
     grid.querySelectorAll(".rm-btn").forEach(function(btn){
-      btn.addEventListener("click", function(){
+      btn.addEventListener("click", function(e){
+        e.stopPropagation();
         var tid = btn.getAttribute("data-task");
         var name = btn.getAttribute("data-name");
         if(!confirm('حذف "' + name + '" من هذه المهمة؟')) return;
@@ -499,13 +533,15 @@
     });
 
     grid.querySelectorAll(".add-btn").forEach(function(btn){
-      btn.addEventListener("click", function(){
+      btn.addEventListener("click", function(e){
+        e.stopPropagation();
         var tid = btn.getAttribute("data-task");
         var input = grid.querySelector('.name-input[data-task="'+tid+'"]');
         addName(tid, input.value);
       });
     });
     grid.querySelectorAll(".name-input").forEach(function(input){
+      input.addEventListener("click", function(e){ e.stopPropagation(); });
       input.addEventListener("keydown", function(e){
         if(e.key === "Enter"){ addName(input.getAttribute("data-task"), input.value); }
       });
